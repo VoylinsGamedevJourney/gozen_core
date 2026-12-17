@@ -1,0 +1,24 @@
+name: Build FFmpeg macOS
+on:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  compile-ffmpeg-macos-arm64:
+    name: Compile FFmpeg - macOS arm64
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install build dependencies
+        run: brew install yasm nasm pkg-config automake libtool cmake ninja meson
+
+      - name: Compile FFmpeg
+        run: python3 build_ffmpeg.py --platform macos --arch arm64 --threads $(sysctl -n hw.logicalcpu)
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: ffmpeg_macos_arm64
+          path: bin/macos_arm64
+          retention-days: 90

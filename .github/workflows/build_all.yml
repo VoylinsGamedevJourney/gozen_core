@@ -1,0 +1,20 @@
+name: Build All FFmpeg Platforms
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    name: Linux Build
+    uses: ./.github/workflows/build_linux.yml
+
+  build-macos:
+    name: macOS Build
+    uses: ./.github/workflows/build_macos.yml
+
+  build-windows:
+    name: Windows Build
+    uses: ./.github/workflows/build_windows.yml

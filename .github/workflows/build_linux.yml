@@ -1,0 +1,29 @@
+name: Build FFmpeg Linux
+on:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  compile-ffmpeg-linux-x86_64:
+    name: Compile FFmpeg - Linux x86_64
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git yasm nasm python3 python3-pip gcc diffutils make \
+            cmake autoconf automake libtool ninja-build pkg-config libnuma-dev meson
+
+      - name: Compile FFmpeg
+        run: |
+          export PKG_CONFIG_PATH=/usr/lib/x86_64-linux-gnu/pkgconfig:$PKG_CONFIG_PATH
+          python3 build_ffmpeg.py --platform linux --arch x86_64 --threads $(nproc)
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: ffmpeg_linux_x86_64
+          path: bin/linux_x86_64
+          retention-days: 90

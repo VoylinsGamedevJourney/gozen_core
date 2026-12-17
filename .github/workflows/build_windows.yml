@@ -1,0 +1,59 @@
+name: Build FFmpeg Windows
+on:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  ffmpeg-build-deps:
+    name: FFmpeg - Windows dependency ${{ matrix.dependency }}
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    strategy:
+      fail-fast: false
+      matrix:
+        dependency: [x264, dav1d, svt_av1, vpx, opus, ogg_vorbis, mp3lame]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-windows-build-env
+
+      - name: Build ${{ matrix.dependency }}
+        uses: ./.github/actions/build-ffmpeg-dep
+        with:
+          dependency_name: ${{ matrix.dependency }}
+          target_arch: x86_64
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: dep_win_x86_64_${{ matrix.dependency }}
+          path: bin/windows_x86_64
+          retention-days: 1
+
+  compile-ffmpeg-windows-x86_64:
+    name: Compile FFmpeg - Windows x86_64
+    needs: ffmpeg-build-deps
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-windows-build-env
+
+      - name: Download all dependencies
+        uses: actions/download-artifact@v8
+        with:
+          pattern: dep_win_x86_64_*
+          path: bin/windows_x86_64
+          merge-multiple: true
+
+      - name: Compile FFmpeg
+        run: python3 -c "import build_ffmpeg; build_ffmpeg.build_ffmpeg_windows('x86_64', 4, {})"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: ffmpeg_windows_x86_64
+          path: bin/windows_x86_64
+          retention-days: 90

@@ -1,0 +1,23 @@
+name: Build FFmpeg dependency
+description: Builds a specific FFmpeg dependency on Windows
+inputs:
+  dependency_name:
+    required: true
+    type: string
+  target_arch:
+    required: true
+    default: x86_64
+    type: string
+
+runs:
+  using: composite
+  steps:
+    - name: Compile ${{ inputs.dependency_name }}
+      shell: msys2 {0}
+      run: |
+        if [ "${{ inputs.dependency_name }}" == "ogg_vorbis" ]; then
+          python3 -c "import build_deps; build_deps.build_ogg('windows', '${{ inputs.target_arch }}', 4, {})"
+          python3 -c "import build_deps; build_deps.build_vorbis('windows', '${{ inputs.target_arch }}', 4, {})"
+        else
+          python3 -c "import build_deps; build_deps.build_${{ inputs.dependency_name }}('windows', '${{ inputs.target_arch }}', 4, {})"
+        fi
